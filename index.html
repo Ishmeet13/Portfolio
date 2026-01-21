@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ishmeet Singh Arora - Terminal</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=SF+Mono:wght@400;500;600&family=Menlo&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Menlo', 'SF Mono', Monaco, 'Courier New', monospace;
+            background: #1e1e1e;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .terminal {
+            width: 100%;
+            max-width: 1200px;
+            background: #1e1e1e;
+            border-radius: 12px;
+            box-shadow: 0 20px 70px rgba(0, 0, 0, 0.6);
+            overflow: hidden;
+        }
+
+        .terminal-header {
+            background: #323232;
+            padding: 12px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 1px solid #1a1a1a;
+        }
+
+        .terminal-buttons {
+            display: flex;
+            gap: 8px;
+        }
+
+        .btn {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+
+        .btn:hover {
+            opacity: 0.8;
+        }
+
+        .btn-close { background: #ff5f57; }
+        .btn-minimize { background: #ffbd2e; }
+        .btn-maximize { background: #28c840; }
+
+        .terminal-title {
+            font-size: 13px;
+            color: #b4b4b4;
+            font-weight: 500;
+            position: absolute;
+            left: 50%;
+            transform: translateX(-50%);
+        }
+
+        .terminal-body {
+            background: #1e1e1e;
+            color: #f5f5f5;
+            padding: 24px;
+            font-size: 14px;
+            line-height: 1.6;
+            min-height: 500px;
+            max-height: 70vh;
+            overflow-y: auto;
+        }
+
+        .terminal-body::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        .terminal-body::-webkit-scrollbar-track {
+            background: #1e1e1e;
+        }
+
+        .terminal-body::-webkit-scrollbar-thumb {
+            background: #4a4a4a;
+            border-radius: 5px;
+        }
+
+        .terminal-body::-webkit-scrollbar-thumb:hover {
+            background: #5a5a5a;
+        }
+
+        .banner {
+            color: #00d9ff;
+            font-size: 10px;
+            line-height: 1.15;
+            margin-bottom: 24px;
+            white-space: pre;
+            font-weight: 500;
+        }
+
+        .output-line {
+            margin: 8px 0;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-2px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .prompt {
+            color: #28c840;
+            font-weight: 600;
+        }
+
+        .prompt-user {
+            color: #00d9ff;
+        }
+
+        .prompt-path {
+            color: #bb86fc;
+        }
+
+        .command-line {
+            display: flex;
+            align-items: baseline;
+            gap: 8px;
+            color: #f5f5f5;
+        }
+
+        .input-container {
+            display: flex;
+            align-items: baseline;
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        #terminal-input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            outline: none;
+            color: #f5f5f5;
+            font-family: inherit;
+            font-size: 14px;
+            caret-color: #28c840;
+        }
+
+        .cursor {
+            display: inline-block;
+            width: 8px;
+            height: 16px;
+            background: #28c840;
+            animation: blink 1s infinite;
+            margin-left: 2px;
+        }
+
+        @keyframes blink {
+            0%, 50% { opacity: 1; }
+            51%, 100% { opacity: 0; }
+        }
+
+        .section-title {
+            color: #00d9ff;
+            font-weight: 600;
+            font-size: 16px;
+            margin: 20px 0 12px 0;
+            border-bottom: 1px solid #333;
+            padding-bottom: 8px;
+        }
+
+        .subsection {
+            color: #bb86fc;
+            font-weight: 600;
+            margin: 16px 0 8px 0;
+        }
+
+        .text-cyan { color: #00d9ff; }
+        .text-purple { color: #bb86fc; }
+        .text-green { color: #28c840; }
+        .text-yellow { color: #ffc247; }
+        .text-red { color: #ff5f57; }
+        .text-gray { color: #b4b4b4; }
+
+        .skill-tag {
+            display: inline-block;
+            color: #00d9ff;
+            padding: 4px 10px;
+            margin: 4px 4px 4px 0;
+            border: 1px solid #00d9ff;
+            border-radius: 4px;
+            font-size: 12px;
+            background: rgba(0, 217, 255, 0.05);
+        }
+
+        .project-card {
+            border-left: 3px solid #00d9ff;
+            padding-left: 16px;
+            margin: 16px 0;
+            padding-bottom: 12px;
+        }
+
+        .project-title {
+            color: #00d9ff;
+            font-weight: 600;
+            font-size: 15px;
+            margin-bottom: 4px;
+        }
+
+        .project-meta {
+            color: #b4b4b4;
+            font-size: 12px;
+            margin-bottom: 8px;
+        }
+
+        .github-link {
+            color: #bb86fc;
+            text-decoration: none;
+            border-bottom: 1px dotted #bb86fc;
+        }
+
+        .github-link:hover {
+            color: #00d9ff;
+            border-bottom-color: #00d9ff;
+        }
+
+        .metric {
+            color: #28c840;
+            font-weight: 600;
+        }
+
+        .command-help {
+            color: #ffc247;
+        }
+
+        .welcome-text {
+            color: #28c840;
+            margin-bottom: 8px;
+        }
+
+        .info-text {
+            color: #b4b4b4;
+            font-size: 13px;
+        }
+
+        .command-item {
+            display: flex;
+            margin: 6px 0;
+            align-items: baseline;
+        }
+
+        .command-name {
+            color: #ffc247;
+            min-width: 120px;
+            font-weight: 500;
+        }
+
+        .command-desc {
+            color: #b4b4b4;
+        }
+
+        ul {
+            list-style: none;
+            padding-left: 20px;
+        }
+
+        ul li::before {
+            content: "→ ";
+            color: #00d9ff;
+            font-weight: bold;
+            margin-right: 8px;
+        }
+
+        @media (max-width: 768px) {
+            .terminal-body {
+                font-size: 12px;
+                padding: 16px;
+            }
+
+            .banner {
+                font-size: 7px;
+            }
+
+            .terminal-title {
+                display: none;
+            }
+
+            .command-item {
+                flex-direction: column;
+            }
+
+            .command-name {
+                min-width: auto;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="terminal">
+        <div class="terminal-header">
+            <div class="terminal-buttons">
+                <div class="btn btn-close"></div>
+                <div class="btn btn-minimize"></div>
+                <div class="btn btn-maximize"></div>
+            </div>
+            <div class="terminal-title">ishmeet@portfolio — zsh — 100×30</div>
+        </div>
+
+        <div class="terminal-body" id="output">
+            <div class="banner">
+   _____ _____ _    _ __  __ ______ ______ _______ 
+  |_   _/ ____| |  | |  \/  |  ____|  ____|__   __|
+    | || (___ | |__| | \  / | |__  | |__     | |   
+    | | \___ \|  __  | |\/| |  __| |  __|    | |   
+   _| |_____) | |  | | |  | | |____| |____   | |   
+  |_____|____/|_|  |_|_|  |_|______|______|  |_|   
+                                                    
+              _____ _____ _   _  _____ _    _ 
+             / ____|_   _| \ | |/ ____| |  | |
+            | (___   | | |  \| | |  __| |__| |
+             \___ \  | | | . ` | | |_ |  __  |
+             ____) |_| |_| |\  | |__| | |  | |
+            |_____/|_____|_| \_|\_____|_|  |_|
+                                              
+                  _    ____   ___  ____      _    
+                 / \  |  _ \ / _ \|  _ \    / \   
+                / _ \ | |_) | | | | |_) |  / _ \  
+               / ___ \|  _ <| |_| |  _ <  / ___ \ 
+              /_/   \_\_| \_\\___/|_| \_\/_/   \_\
+                                                   
+
+        ═══════════════════════════════════════════════════
+                    AI & ML ENGINEER
+        ═══════════════════════════════════════════════════
+
+                 Windsor, Ontario 🇨🇦
+            </div>
+
+            <div class="output-line welcome-text">
+                Welcome to Ishmeet's portfolio terminal!
+            </div>
+            <div class="output-line info-text">
+                Type 'help' to see available commands
+            </div>
+        </div>
+
+        <div class="input-container" style="padding: 0 24px 24px 24px;">
+            <span class="prompt">➜</span>
+            <span class="prompt-path">~</span>
+            <input type="text" id="terminal-input" autofocus autocomplete="off" spellcheck="false" />
+        </div>
+    </div>
+
+    <script>
+        const output = document.getElementById('output');
+        const input = document.getElementById('terminal-input');
+        let history = [];
+        let historyIndex = -1;
+
+        const commands = {
+            help: () => `
+<div class="section-title">Available Commands</div>
+<div class="command-item">
+  <span class="command-name">about</span>
+  <span class="command-desc">→ Learn about me</span>
+</div>
+<div class="command-item">
+  <span class="command-name">skills</span>
+  <span class="command-desc">→ Technical skills</span>
+</div>
+<div class="command-item">
+  <span class="command-name">experience</span>
+  <span class="command-desc">→ Work experience</span>
+</div>
+<div class="command-item">
+  <span class="command-name">projects</span>
+  <span class="command-desc">→ Featured projects</span>
+</div>
+<div class="command-item">
+  <span class="command-name">education</span>
+  <span class="command-desc">→ Education & certifications</span>
+</div>
+<div class="command-item">
+  <span class="command-name">contact</span>
+  <span class="command-desc">→ Contact information</span>
+</div>
+<div class="command-item">
+  <span class="command-name">socials</span>
+  <span class="command-desc">→ GitHub & LinkedIn</span>
+</div>
+<div class="command-item">
+  <span class="command-name">resume</span>
+  <span class="command-desc">→ Download resume</span>
+</div>
+<div class="command-item">
+  <span class="command-name">clear</span>
+  <span class="command-desc">→ Clear terminal</span>
+</div>
+<div class="command-item">
+  <span class="command-name">banner</span>
+  <span class="command-desc">→ Show welcome banner</span>
+</div>
+`,
+
+            about: () => `
+<div class="section-title">About Me</div>
+<div class="output-line">
+I'm someone who sees <span class="metric">patterns where most people see noise</span>.
+Driven by curiosity and clarity, I turn messy, real-world data into models, dashboards,
+and stories that help teams make decisions they can actually feel confident about.
+</div>
+
+<div class="subsection">Current Focus</div>
+<ul>
+  <li>Master of Applied Computing (AI Specialization) @ University of Windsor</li>
+  <li>Building advanced RAG pipelines and federated learning systems</li>
+  <li>Recently completed AI Intern role at Scelta (RAG development)</li>
+  <li>Specializing in production ML systems and data engineering</li>
+</ul>
+
+<div class="output-line" style="margin-top: 12px;">
+My work sits at the intersection of <span class="text-cyan">technical depth</span> and
+<span class="text-cyan">clear communication</span> — where data becomes direction.
+</div>
+`,
+
+            skills: () => `
+<div class="section-title">Technical Skills</div>
+
+<div class="subsection">Machine Learning & AI</div>
+<span class="skill-tag">PyTorch</span>
+<span class="skill-tag">Keras</span>
+<span class="skill-tag">TensorFlow</span>
+<span class="skill-tag">XGBoost</span>
+<span class="skill-tag">LightGBM</span>
+<span class="skill-tag">Scikit-learn</span>
+<span class="skill-tag">Graph Neural Networks</span>
+<span class="skill-tag">HGNN</span>
+<span class="skill-tag">DGL</span>
+<span class="skill-tag">Feature Engineering</span>
+
+<div class="subsection">Data Engineering</div>
+<span class="skill-tag">ETL/ELT</span>
+<span class="skill-tag">dbt</span>
+<span class="skill-tag">Airflow</span>
+<span class="skill-tag">Snowflake</span>
+<span class="skill-tag">Docker</span>
+<span class="skill-tag">Pipeline Automation</span>
+
+<div class="subsection">Programming & Databases</div>
+<span class="skill-tag">Python</span>
+<span class="skill-tag">SQL</span>
+<span class="skill-tag">PostgreSQL</span>
+<span class="skill-tag">MySQL</span>
+<span class="skill-tag">R</span>
+<span class="skill-tag">REST APIs</span>
+<span class="skill-tag">Git</span>
+
+<div class="subsection">Analytics & BI</div>
+<span class="skill-tag">Power BI</span>
+<span class="skill-tag">Tableau</span>
+<span class="skill-tag">DAX</span>
+<span class="skill-tag">KPI Modeling</span>
+<span class="skill-tag">Data Visualization</span>
+
+<div class="subsection">Cloud & AI Tools</div>
+<span class="skill-tag">Azure</span>
+<span class="skill-tag">LangChain</span>
+<span class="skill-tag">Pinecone</span>
+<span class="skill-tag">Hugging Face</span>
+<span class="skill-tag">Sentence Transformers</span>
+`,
+
+            experience: () => `
+<div class="section-title">Work Experience</div>
+
+<div class="project-card">
+<div class="project-title">AI Intern @ Scelta</div>
+<div class="project-meta">Windsor, Ontario • May 2025 – Aug 2025</div>
+<ul>
+  <li>Built RAG pipeline with LangChain & Pinecone → <span class="metric">90% context precision</span></li>
+  <li>Reduced technical manual lookup time by <span class="metric">40%</span></li>
+  <li>Designed Markdown/JSON knowledge templates for scalable documentation</li>
+  <li>Integrated LLM-based query routing for faster field operations</li>
+</ul>
+<div style="margin-top: 8px;">
+<span class="skill-tag">LangChain</span>
+<span class="skill-tag">Pinecone</span>
+<span class="skill-tag">Python</span>
+<span class="skill-tag">RAG</span>
+</div>
+</div>
+
+<div class="project-card">
+<div class="project-title">Software Developer Intern @ iDesign.market</div>
+<div class="project-meta">Delhi, India • Jan 2024 – Jun 2024</div>
+<ul>
+  <li>Built real-time chat system → <span class="metric">38% engagement increase</span></li>
+  <li>Reduced latency by <span class="metric">25%</span> through optimization</li>
+  <li>Enhanced sprint velocity by <span class="metric">15%</span> with React lifecycle optimization</li>
+</ul>
+<div style="margin-top: 8px;">
+<span class="skill-tag">React</span>
+<span class="skill-tag">REST APIs</span>
+<span class="skill-tag">Git</span>
+<span class="skill-tag">Agile</span>
+</div>
+</div>
+
+<div class="project-card">
+<div class="project-title">Data Analyst Intern @ Acmegrade Pvt. Ltd.</div>
+<div class="project-meta">Bengaluru, India (Remote) • Mar 2023 – Aug 2023</div>
+<ul>
+  <li>Built ETL scripts → <span class="metric">20% data accuracy improvement</span></li>
+  <li>Reduced pipeline errors by <span class="metric">30%</span></li>
+  <li>Created Power BI dashboards with DAX measures</li>
+  <li>Performed customer clustering analysis for targeted marketing</li>
+</ul>
+<div style="margin-top: 8px;">
+<span class="skill-tag">SQL</span>
+<span class="skill-tag">Python</span>
+<span class="skill-tag">Power BI</span>
+<span class="skill-tag">Clustering</span>
+</div>
+</div>
+`,
+
+            projects: () => `
+<div class="section-title">Featured Projects</div>
+
+<div class="project-card">
+<div class="project-title">LoRA-RAG Conversational Engine</div>
+<div class="project-meta">
+  <a href="https://github.com/Ishmeet13/LoRA-RAG-Conversational-Engine" target="_blank" class="github-link">
+    github.com/Ishmeet13/LoRA-RAG-Conversational-Engine
+  </a>
+</div>
+<div class="output-line">
+Advanced RAG system combining document processing, semantic search, and multi-LLM
+orchestration. Features intelligent chunking, Chain of Thought processing, and
+production-ready FastAPI backend with React frontend.
+</div>
+<ul>
+  <li>Multi-format document processing (PDF, text, OCR)</li>
+  <li>Semantic search with Supabase vector database</li>
+  <li>Multi-LLM orchestration for enhanced responses</li>
+  <li>FastAPI backend + React UI</li>
+</ul>
+<div style="margin-top: 8px;">
+<span class="skill-tag">FastAPI</span>
+<span class="skill-tag">React</span>
+<span class="skill-tag">LangChain</span>
+<span class="skill-tag">Pinecone</span>
+<span class="skill-tag">PyTorch</span>
+<span class="skill-tag">Sentence Transformers</span>
+</div>
+</div>
+
+<div class="project-card">
+<div class="project-title">End-to-End ML Pipeline (Microservices)</div>
+<div class="project-meta">
+  <a href="https://github.com/Ishmeet13/Machine-Learning-Pipeline-with-Microservices-Secure-Deployment" target="_blank" class="github-link">
+    github.com/Ishmeet13/Machine-Learning-Pipeline-with-Microservices-Secure-Deployment
+  </a>
+</div>
+<div class="output-line">
+Production ML system with microservices architecture for data ingestion, preprocessing,
+training, and inference. Improved delivery reliability by <span class="metric">30%</span>.
+</div>
+<ul>
+  <li>Modular microservices for scalable deployment</li>
+  <li>Real-time predictions with automated evaluation</li>
+  <li>Lightweight UI for model monitoring</li>
+</ul>
+<div style="margin-top: 8px;">
+<span class="skill-tag">Flask</span>
+<span class="skill-tag">Docker</span>
+<span class="skill-tag">Scikit-learn</span>
+<span class="skill-tag">REST API</span>
+</div>
+</div>
+
+<div class="project-card">
+<div class="project-title">Store-Item Demand Forecasting</div>
+<div class="project-meta">
+  <a href="https://github.com/Ishmeet13/Store-Item-Demand-Forecasting-with-XGBoost-LightGBM" target="_blank" class="github-link">
+    github.com/Ishmeet13/Store-Item-Demand-Forecasting-with-XGBoost-LightGBM
+  </a>
+</div>
+<div class="output-line">
+Time-series forecasting model for retail demand across 10 stores and 50 categories.
+Improved forecast accuracy by <span class="metric">22%</span> using advanced feature engineering.
+</div>
+<div style="margin-top: 8px;">
+<span class="skill-tag">LightGBM</span>
+<span class="skill-tag">Time-Series</span>
+<span class="skill-tag">Feature Engineering</span>
+</div>
+</div>
+
+<div class="project-card">
+<div class="project-title">Time-Series Forecasting Suite</div>
+<div class="project-meta">
+  <a href="https://github.com/Ishmeet13" target="_blank" class="github-link">
+    github.com/Ishmeet13
+  </a>
+</div>
+<div class="output-line">
+Comprehensive forecasting pipeline implementing ARIMA, Prophet, and Gradient Boosting.
+Improved long-range accuracy by <span class="metric">17%</span> for pollution and weather data.
+</div>
+<div style="margin-top: 8px;">
+<span class="skill-tag">ARIMA</span>
+<span class="skill-tag">Prophet</span>
+<span class="skill-tag">Statsmodels</span>
+</div>
+</div>
+
+<div class="project-card">
+<div class="project-title">Breast Cancer Survival Prediction</div>
+<div class="project-meta">
+  <a href="https://github.com/Ishmeet13/2018-Memorial-Sloan-Kettering-Breast-Cancer-Study" target="_blank" class="github-link">
+    github.com/Ishmeet13/2018-Memorial-Sloan-Kettering-Breast-Cancer-Study
+  </a>
+</div>
+<div class="output-line">
+Genomic analysis using mutation and clinical data from 1,918 patients.
+Achieved <span class="metric">85% accuracy (AUC 0.87)</span> with Random Forest and SVM models.
+</div>
+<div style="margin-top: 8px;">
+<span class="skill-tag">Genomics</span>
+<span class="skill-tag">Random Forest</span>
+<span class="skill-tag">SVM</span>
+</div>
+</div>
+
+<div class="project-card">
+<div class="project-title">HGNN for Molecular Property Prediction</div>
+<div class="project-meta">
+  <a href="https://github.com/Ishmeet13/Hypergraph-Neural-Network-for-Molecular-Property-Prediction" target="_blank" class="github-link">
+    github.com/Ishmeet13/Hypergraph-Neural-Network-for-Molecular-Property-Prediction
+  </a>
+</div>
+<div class="output-line">
+Hypergraph Neural Networks for molecular graphs. Processed 7k+ molecular graphs with
+k-clique logic. <span class="metric">Ranked Top 5 / 70+ university projects</span>
+</div>
+<div style="margin-top: 8px;">
+<span class="skill-tag">PyTorch</span>
+<span class="skill-tag">DGL</span>
+<span class="skill-tag">RDKit</span>
+<span class="skill-tag">GNN</span>
+</div>
+</div>
+`,
+
+            education: () => `
+<div class="section-title">Education</div>
+
+<div class="project-card">
+<div class="project-title">Master of Applied Computing (AI Specialization)</div>
+<div class="project-meta">University of Windsor • Sep 2024 – Present</div>
+<ul>
+  <li>Focus: Applied AI, Machine Learning, Data Science</li>
+  <li>Participated in Google DevFest</li>
+  <li>Building federated learning systems and RAG pipelines</li>
+</ul>
+</div>
+
+<div class="project-card">
+<div class="project-title">Bachelor of Computer Engineering (AI/ML Specialization)</div>
+<div class="project-meta">Chandigarh University • Jun 2020 – Jul 2024</div>
+<ul>
+  <li>Vice-President, IEEE Computational Intelligence Society (CIS)</li>
+  <li>Peer Mentor (mentored 50+ juniors in CS & algorithms)</li>
+</ul>
+</div>
+
+<div class="subsection">Certifications</div>
+<ul>
+  <li>Google Data Analytics — Coursera (Oct 2024)</li>
+  <li>Python Essentials for MLOps — Duke University (Nov 2024)</li>
+  <li>Microsoft Power BI Data Analyst (PL-300) — Microsoft (Jan 2025)</li>
+</ul>
+`,
+
+            contact: () => `
+<div class="section-title">Contact Information</div>
+
+<div class="output-line">
+<span class="text-cyan">Email:</span> <a href="mailto:isarora2003@gmail.com" class="github-link">isarora2003@gmail.com</a>
+</div>
+
+<div class="output-line">
+<span class="text-cyan">Phone:</span> <a href="tel:647-290-3252" class="github-link">647-290-3252</a>
+</div>
+
+<div class="output-line">
+<span class="text-cyan">Location:</span> Windsor, Ontario, Canada 🇨🇦
+</div>
+
+<div class="output-line" style="margin-top: 16px;">
+<span class="metric">💡 Open to collaborations, opportunities, and ML/AI discussions!</span>
+</div>
+`,
+
+            socials: () => `
+<div class="section-title">Social Links</div>
+
+<div class="output-line">
+<span class="text-cyan">GitHub:</span> <a href="https://github.com/Ishmeet13" target="_blank" class="github-link">github.com/Ishmeet13</a>
+</div>
+
+<div class="output-line">
+<span class="text-cyan">LinkedIn:</span> <a href="https://www.linkedin.com/in/ishmeetsingharora/" target="_blank" class="github-link">linkedin.com/in/ishmeetsingharora</a>
+</div>
+
+<div class="output-line" style="margin-top: 12px;">
+<span class="text-gray">Check out my repositories and let's connect!</span>
+</div>
+`,
+
+            resume: () => `
+<div class="section-title">Resume</div>
+
+<div class="output-line">
+My resume showcases extensive experience in ML engineering, RAG systems,
+data science, and software development.
+</div>
+
+<div class="output-line" style="margin-top: 12px;">
+<span class="text-cyan">Contact me at</span> <a href="mailto:isarora2003@gmail.com" class="github-link">isarora2003@gmail.com</a>
+<span class="text-cyan">to request the latest version.</span>
+</div>
+`,
+
+            clear: () => {
+                output.innerHTML = '';
+                return null;
+            },
+
+            banner: () => {
+                return `
+<div class="banner">
+   _____ _____ _    _ __  __ ______ ______ _______ 
+  |_   _/ ____| |  | |  \\/  |  ____|  ____|__   __|
+    | || (___ | |__| | \\  / | |__  | |__     | |   
+    | | \\___ \\|  __  | |\\/| |  __| |  __|    | |   
+   _| |_____) | |  | | |  | | |____| |____   | |   
+  |_____|____/|_|  |_|_|  |_|______|______|  |_|   
+                                                    
+              _____ _____ _   _  _____ _    _ 
+             / ____|_   _| \\ | |/ ____| |  | |
+            | (___   | | |  \\| | |  __| |__| |
+             \\___ \\  | | | . \` | | |_ |  __  |
+             ____) |_| |_| |\\  | |__| | |  | |
+            |_____/|_____|_| \\_|\\_____|_|  |_|
+                                              
+                  _    ____   ___  ____      _    
+                 / \\  |  _ \\ / _ \\|  _ \\    / \\   
+                / _ \\ | |_) | | | | |_) |  / _ \\  
+               / ___ \\|  _ <| |_| |  _ <  / ___ \\ 
+              /_/   \\_\\_| \\_\\\\___/|_| \\_\\/_/   \\_\\
+                                                   
+
+        ═══════════════════════════════════════════════════
+                    AI & ML ENGINEER
+        ═══════════════════════════════════════════════════
+
+                 Windsor, Ontario 🇨🇦
+</div>
+<div class="welcome-text">Welcome back!</div>
+`;
+            }
+        };
+
+        function executeCommand(cmd) {
+            const trimmed = cmd.trim().toLowerCase();
+            if (!trimmed) return;
+
+            history.unshift(cmd);
+            historyIndex = -1;
+
+            // Display command
+            const commandLine = document.createElement('div');
+            commandLine.className = 'output-line command-line';
+            commandLine.innerHTML = `
+                <span class="prompt">➜</span>
+                <span class="prompt-path">~</span>
+                <span>${cmd}</span>
+            `;
+            output.appendChild(commandLine);
+
+            // Execute command
+            if (commands[trimmed]) {
+                const result = commands[trimmed]();
+                if (result !== null) {
+                    const resultDiv = document.createElement('div');
+                    resultDiv.className = 'output-line';
+                    resultDiv.innerHTML = result;
+                    output.appendChild(resultDiv);
+                }
+            } else {
+                const errorDiv = document.createElement('div');
+                errorDiv.className = 'output-line';
+                errorDiv.innerHTML = `<span class="text-red">zsh: command not found: ${trimmed}</span>`;
+                output.appendChild(errorDiv);
+            }
+
+            output.scrollTop = output.scrollHeight;
+        }
+
+        input.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                executeCommand(input.value);
+                input.value = '';
+            } else if (e.key === 'ArrowUp') {
+                e.preventDefault();
+                if (historyIndex < history.length - 1) {
+                    historyIndex++;
+                    input.value = history[historyIndex];
+                }
+            } else if (e.key === 'ArrowDown') {
+                e.preventDefault();
+                if (historyIndex > 0) {
+                    historyIndex--;
+                    input.value = history[historyIndex];
+                } else {
+                    historyIndex = -1;
+                    input.value = '';
+                }
+            } else if (e.key === 'Tab') {
+                e.preventDefault();
+                const partial = input.value.toLowerCase();
+                const matches = Object.keys(commands).filter(cmd => cmd.startsWith(partial));
+                if (matches.length === 1) {
+                    input.value = matches[0];
+                }
+            }
+        });
+
+        // Keep input focused
+        document.addEventListener('click', () => {
+            input.focus();
+        });
+
+        // Prevent right-click context menu for authentic terminal feel
+        document.addEventListener('contextmenu', (e) => {
+            e.preventDefault();
+        });
+    </script>
+</body>
+</html>
